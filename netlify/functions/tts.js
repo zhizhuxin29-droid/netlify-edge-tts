@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const WebSocket = require('ws');
 
-const TRUSTED_CLIENT_TOKEN = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
+const SUBSCRIPTION_KEY = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
 const CHROMIUM_FULL_VERSION = '143.0.3650.75';
 const CHROMIUM_MAJOR_VERSION = CHROMIUM_FULL_VERSION.split('.')[0];
 const SEC_MS_GEC_VERSION = '1-' + CHROMIUM_FULL_VERSION;
@@ -19,7 +19,7 @@ function generateSecMsGec() {
   const currentUnixSeconds = BigInt(Math.floor(Date.now() / 1000));
   let ticks = (currentUnixSeconds + WINDOWS_FILE_TIME_EPOCH) * 10000000n;
   ticks = ticks - (ticks % 3000000000n);
-  const strToHash = String(ticks) + TRUSTED_CLIENT_TOKEN;
+  const strToHash = String(ticks) + SUBSCRIPTION_KEY;
   return crypto.createHash('sha256').update(strToHash, 'ascii').digest('hex').toUpperCase();
 }
 
@@ -55,8 +55,8 @@ function synthesizeEdgeTts(text, voice, speed) {
   return new Promise((resolve, reject) => {
     const requestId = crypto.randomBytes(16).toString('hex');
     const secMsGec = generateSecMsGec();
-    const wsUrl = 'wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=' +
-      TRUSTED_CLIENT_TOKEN +
+    const wsUrl = 'wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1?Ocp-Apim-Subscription-Key=' +
+      SUBSCRIPTION_KEY +
       '&Sec-MS-GEC=' + secMsGec +
       '&Sec-MS-GEC-Version=' + SEC_MS_GEC_VERSION +
       '&ConnectionId=' + requestId;
